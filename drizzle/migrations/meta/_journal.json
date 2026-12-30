@@ -1,0 +1,55 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1791046833389,
+      "tag": "0000_assets_module",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791318320290,
+      "tag": "0001_finance_module",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796957253864,
+      "tag": "0002_marketplace_core_entities",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797414426178,
+      "tag": "0003_marketplace_transaction_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797414553366,
+      "tag": "0004_marketplace_private_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797598817080,
+      "tag": "0005_marketplace_read_flags_and_sealed_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797693023264,
+      "tag": "0006_marketplace_checkout_cart_snapshot",
+      "breakpoints": true
+    }
+  ]
+}

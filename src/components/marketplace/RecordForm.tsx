@@ -1,0 +1,11 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog,DialogContent,DialogHeader,DialogTitle } from '@/components/ui/dialog';
+import type { MarketRow } from '@/lib/marketplace';
+export type Field={key:string;label:string;type?:string;required?:boolean;options?:{value:string;label:string}[];default?:string|number};
+export function RecordForm({title,fields,initial,onSave,onClose,pending}:{title:string;fields:Field[];initial:MarketRow;onSave:(r:MarketRow)=>void;onClose:()=>void;pending:boolean}){
+ const [row,setRow]=useState<MarketRow>(()=>({...Object.fromEntries(fields.map(f=>[f.key,f.default??''])),...initial}));
+ return <Dialog open onOpenChange={o=>!o&&onClose()}><DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto"><DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader><form className="grid gap-4 sm:grid-cols-2" onSubmit={e=>{e.preventDefault();const out={...row};for(const f of fields){if(f.type==='number')out[f.key]=Number(out[f.key]);if(f.type==='datetime-local')out[f.key]=new Date(String(out[f.key])).toISOString();if(f.options&&out[f.key]==='')out[f.key]=null;}onSave(out);}}>{fields.map(f=><label key={f.key} className={`grid gap-1.5 text-sm ${f.type==='textarea'?'sm:col-span-2':''}`}><span>{f.label}{f.required?' *':''}</span>{f.options?<select aria-label={f.label+(f.required?' *':'')} required={f.required} className="h-10 rounded-lg border bg-background px-3" value={String(row[f.key]??'')} onChange={e=>setRow({...row,[f.key]:e.target.value})}><option value="">Choose…</option>{f.options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>:f.type==='textarea'?<Textarea required={f.required} value={String(row[f.key]??'')} onChange={e=>setRow({...row,[f.key]:e.target.value})}/>:<Input required={f.required} type={f.type??'text'} step={f.type==='number'?'any':undefined} min={f.type==='number'?0:undefined} value={String(row[f.key]??'')} onChange={e=>setRow({...row,[f.key]:e.target.value})}/>}</label>)}<div className="flex justify-end gap-2 sm:col-span-2"><Button variant="ghost" type="button" onClick={onClose}>Cancel</Button><Button disabled={pending} type="submit">{pending?'Saving…':'Save record'}</Button></div></form></DialogContent></Dialog>;
+}
