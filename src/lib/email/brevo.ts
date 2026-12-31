@@ -100,6 +100,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<SendEmailRes
 
   try {
     const data = (await response.json()) as { messageId?: string };
+    console.info("[Brevo] Email accepted:", { messageId: data?.messageId });
     return {
       success: true,
       messageId: data?.messageId,
@@ -107,4 +108,18 @@ export async function sendEmail(options: SendEmailOptions): Promise<SendEmailRes
   } catch {
     return { success: true };
   }
+}
+
+export function getEmailDiagnostics() {
+  const apiKeyPresent = Boolean(process.env.BREVO_API_KEY?.trim());
+  const senderEmailPresent = Boolean(process.env.BREVO_SENDER_EMAIL?.trim());
+  const senderNamePresent = Boolean(process.env.BREVO_SENDER_NAME?.trim());
+
+  return {
+    configured: apiKeyPresent && senderEmailPresent,
+    provider: "Brevo" as const,
+    apiKeyPresent,
+    senderEmailPresent,
+    senderNamePresent,
+  };
 }
