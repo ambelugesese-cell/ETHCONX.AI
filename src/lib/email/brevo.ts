@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 export interface SendEmailOptions {
   to: {
     email: string;
@@ -21,6 +23,19 @@ export async function sendEmail(options: SendEmailOptions): Promise<SendEmailRes
   const apiKey = process.env.BREVO_API_KEY?.trim();
   const senderEmail = process.env.BREVO_SENDER_EMAIL?.trim();
   const senderName = process.env.BREVO_SENDER_NAME?.trim() || "ETHCONX.AI";
+
+  const fingerprint = apiKey
+    ? createHash("sha256").update(apiKey).digest("hex").slice(0, 16)
+    : null;
+
+  console.info("[Brevo configuration diagnostic]", {
+    keyPresent: Boolean(apiKey),
+    keyLength: apiKey?.length ?? 0,
+    keyFingerprint: fingerprint,
+    senderEmailPresent: Boolean(senderEmail),
+    senderNamePresent: Boolean(process.env.BREVO_SENDER_NAME?.trim()),
+    vercelEnv: process.env.VERCEL_ENV || process.env.NODE_ENV,
+  });
 
   if (!apiKey) {
     console.error("[Brevo] Missing BREVO_API_KEY environment variable");
@@ -84,9 +99,11 @@ export async function sendEmail(options: SendEmailOptions): Promise<SendEmailRes
 
   if (!response.ok) {
     let errorCode: string | undefined;
+    let errorMessage: string | undefined;
     try {
-      const errBody = (await response.json()) as { code?: string };
+      const errBody = (await response.json()) as { code?: string; message?: string };
       errorCode = errBody?.code;
+      errorMessage = errBody?.message;
     } catch {
       // ignore non-JSON error body
     }
@@ -94,6 +111,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<SendEmailRes
     console.error("[Brevo] API rejected email request:", {
       status: response.status,
       code: errorCode,
+      message: errorMessage,
     });
     throw new Error("Email delivery failed");
   }
