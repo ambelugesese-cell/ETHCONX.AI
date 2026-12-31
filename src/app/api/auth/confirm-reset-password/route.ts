@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { hashPassword } from "@/lib/auth-server";
-import { sendEmail } from "@/lib/email";
+import { sendEmail } from "@/lib/email/brevo";
 import { passwordChangedEmail } from "@/lib/email-templates";
 
 const confirmSchema = z.object({
@@ -46,10 +46,10 @@ export async function POST(req: Request) {
 
     const changed = passwordChangedEmail({ fullName: user.fullName });
     await sendEmail({
-      to: user.email,
+      to: { email: user.email, name: user.fullName },
       subject: changed.subject,
-      html: changed.html,
-      text: changed.text,
+      htmlContent: changed.html,
+      textContent: changed.text,
     }).catch((err) => {
       console.warn("[API /auth/confirm-reset-password] Notification email failed:", err instanceof Error ? err.message : "Unknown");
     });

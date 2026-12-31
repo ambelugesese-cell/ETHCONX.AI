@@ -1,0 +1,1 @@
+import{r as e}from"./useRouter-BgF4Ds4g.js";import{t}from"./link-CkLx-jld.js";import{t as n}from"./DashboardShell-D9fYwVGb.js";var r=e(),i=()=>(0,r.jsx)(n,{title:`App not found`,subtitle:`That super app does not exist.`,children:(0,r.jsx)(t,{to:`/apps`,className:`text-primary hover:underline`,children:`Back to apps`})});export{i as notFoundComponent};

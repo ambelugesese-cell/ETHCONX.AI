@@ -99,7 +99,7 @@ function renderEmailLayout(opts: {
 }): string {
   const logoUrl = getLogoUrl();
   const year = new Date().getFullYear();
-  const supportEmail = process.env.SMTP_FROM_EMAIL || "support@etconx.ai";
+  const supportEmail = process.env.BREVO_SENDER_EMAIL || "support@etconx.ai";
 
   return `<!DOCTYPE html>
 <html lang="en">

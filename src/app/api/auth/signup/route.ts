@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users, userRoles } from "@/db/schema";
 import { hashPassword } from "@/lib/auth-server";
-import { sendEmail } from "@/lib/email";
+import { sendEmail } from "@/lib/email/brevo";
 import { signupVerificationEmail } from "@/lib/email-templates";
 
 const signupSchema = z.object({
@@ -67,10 +67,10 @@ export async function POST(req: Request) {
     });
 
     await sendEmail({
-      to: email,
+      to: { email, name: parsed.data.fullName },
       subject: tpl.subject,
-      html: tpl.html,
-      text: tpl.text,
+      htmlContent: tpl.html,
+      textContent: tpl.text,
     });
 
     return NextResponse.json({

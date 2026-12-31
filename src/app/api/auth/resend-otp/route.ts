@@ -4,7 +4,7 @@ import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { sendEmail } from "@/lib/email";
+import { sendEmail } from "@/lib/email/brevo";
 import { otpResendEmail } from "@/lib/email-templates";
 
 const resendSchema = z.object({
@@ -45,10 +45,10 @@ export async function POST(req: Request) {
     });
 
     await sendEmail({
-      to: email,
+      to: { email, name: user.fullName },
       subject: tpl.subject,
-      html: tpl.html,
-      text: tpl.text,
+      htmlContent: tpl.html,
+      textContent: tpl.text,
     });
 
     return NextResponse.json({ ok: true });

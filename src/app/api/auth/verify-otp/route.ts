@@ -3,7 +3,7 @@ import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users, userRoles } from "@/db/schema";
-import { sendEmail } from "@/lib/email";
+import { sendEmail } from "@/lib/email/brevo";
 import { welcomeEmail } from "@/lib/email-templates";
 import {
   signSessionToken,
@@ -75,10 +75,10 @@ export async function POST(req: Request) {
       dashboardUrl: `${baseUrl}/dashboard`,
     });
     await sendEmail({
-      to: user.email,
+      to: { email: user.email, name: user.fullName },
       subject: welcome.subject,
-      html: welcome.html,
-      text: welcome.text,
+      htmlContent: welcome.html,
+      textContent: welcome.text,
     }).catch((err) => {
       console.warn("[API /auth/verify-otp] Welcome email failed:", err instanceof Error ? err.message : "Unknown");
     });
